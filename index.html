@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Answer AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f8fc;color:#202124}
+main{max-width:850px;margin:9vh auto;padding:24px}.brand{text-align:center;margin-bottom:28px}
+.logo{font-size:42px;font-weight:700;letter-spacing:-2px;color:#4285f4}.logo span:nth-child(2){color:#ea4335}.logo span:nth-child(3){color:#fbbc05}.logo span:nth-child(4){color:#4285f4}.logo span:nth-child(5){color:#34a853}
+.tag{color:#5f6368;margin-top:10px}.search{display:flex;gap:10px;background:white;border:1px solid #dfe3eb;border-radius:18px;padding:10px;box-shadow:0 5px 24px #1a3a6410}
+input{flex:1;min-width:0;border:0;outline:0;padding:13px;font-size:16px;background:transparent}
+button{border:0;border-radius:12px;background:#1a73e8;color:white;padding:0 22px;font-size:15px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.hint{text-align:center;color:#6b7280;font-size:13px;margin:15px}
+.answer{display:none;margin-top:26px;background:white;border:1px solid #e3e7ef;border-radius:16px;padding:22px;line-height:1.65;white-space:pre-wrap;box-shadow:0 5px 20px #1a3a6408}
+.status{color:#5f6368;font-size:14px;margin-bottom:10px}.foot{text-align:center;color:#7b8190;font-size:12px;margin-top:32px}
+@media(max-width:560px){main{margin:5vh auto;padding:16px}.search{gap:4px}button{padding:0 14px}}
+</style></head>
+<body><main>
+<div class="brand"><div class="logo"><span>S</span><span>m</span><span>a</span><span>r</span><span>t</span> Answer AI</div>
+<div class="tag">તમારો પ્રશ્ન પૂછો — સરળ ભાષામાં જવાબ મેળવો</div></div>
+<form class="search" id="form"><input id="question" placeholder="તમારો પ્રશ્ન અહીં લખો..." autocomplete="off" required><button id="ask">જવાબ મેળવો</button></form>
+<div class="hint">ગુજરાતી • English • સામાન્ય પ્રશ્નો</div>
+<section class="answer" id="answer"><div class="status" id="status">AI જવાબ</div><div id="result"></div></section>
+<div class="foot">Smart Answer AI · જવાબોની ચોકસાઈ ચકાસી લેવી.</div>
+</main>
+<script>
+const form=document.querySelector('#form'), input=document.querySelector('#question'), btn=document.querySelector('#ask'), panel=document.querySelector('#answer'), result=document.querySelector('#result'), status=document.querySelector('#status');
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); const q=input.value.trim(); if(!q)return;
+ panel.style.display='block'; status.textContent='જવાબ તૈયાર થઈ રહ્યો છે…'; result.textContent=''; btn.disabled=true; btn.textContent='રાહ જુઓ…';
+ try{
+  const r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+  const data=await r.json(); if(!r.ok)throw new Error(data.error||'જવાબ મળી શક્યો નથી.');
+  status.textContent='AI જવાબ'; result.textContent=data.answer;
+ }catch(err){status.textContent='સમસ્યા';result.textContent=err.message+'\\n\\nસર્વર ચાલુ છે અને API key સેટ છે તેની ખાતરી કરો.'}
+ finally{btn.disabled=false;btn.textContent='જવાબ મેળવો'}
+});
+</script></body></html>
