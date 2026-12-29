@@ -1,1 +1,81 @@
-public/index.html
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Answer AI</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  text-align: center;
+  padding: 60px 15px;
+}
+h1 { color: #4285f4; }
+input {
+  width: 70%;
+  max-width: 450px;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  font-size: 16px;
+}
+button {
+  padding: 15px 22px;
+  background: #4285f4;
+  color: white;
+  border: 0;
+  border-radius: 25px;
+  cursor: pointer;
+}
+#answer {
+  margin: 25px auto;
+  max-width: 600px;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Smart Answer AI</h1>
+<p>તમારો પ્રશ્ન પૂછો અને જવાબ મેળવો</p>
+
+<form id="form">
+  <input id="question" placeholder="અહીં પ્રશ્ન લખો..." required>
+  <button type="submit">Search</button>
+</form>
+
+<div id="answer"></div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const q = document.getElementById("question").value;
+  const box = document.getElementById("answer");
+
+  box.innerText = "જવાબ શોધી રહ્યો છું...";
+
+  try {
+    const response = await fetch("/api/answer", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: q})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error);
+    box.innerText = data.answer;
+
+  } catch(error) {
+    box.innerText = "જવાબ મળ્યો નથી. AI Server સેટ કરવું પડશે.";
+  }
+});
+</script>
+
+</body>
+</html>
+
